@@ -2,41 +2,30 @@
 const USERS_KEY = "taskManagerUsers";
 const SESSION_KEY = "taskManagerCurrentUser";
 
-// USER FUNCTIONS
-
+// Get users safely
 function getUsers() {
     try {
-        const users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+        const users = JSON.parse(
+            localStorage.getItem(USERS_KEY) || "[]"
+        );
+
         return Array.isArray(users) ? users : [];
     } catch {
         return [];
     }
 }
 
+// Get logged-in account
 function getCurrentUser() {
     return sessionStorage.getItem(SESSION_KEY);
 }
 
-function logout() {
-    sessionStorage.removeItem(SESSION_KEY);
-    window.location.href = "login.html";
-}
-
-function protectPage() {
-    if (!getCurrentUser()) {
-        window.location.replace("login.html");
-        return false;
-    }
-    return true;
-}
-
-// SIGN UP
-
+// Create new account
 const signupForm = document.getElementById("signupForm");
 
 if (signupForm) {
-    signupForm.addEventListener("submit", function(e) {
-        e.preventDefault();
+    signupForm.addEventListener("submit", function(event) {
+        event.preventDefault();
 
         const name = document.getElementById("signupName").value.trim();
         const email = document.getElementById("signupEmail").value.trim().toLowerCase();
@@ -52,7 +41,7 @@ if (signupForm) {
         }
 
         if (password.length < 6) {
-            error.textContent = "Password must contain at least 6 characters.";
+            error.textContent = "Password must have at least 6 characters.";
             return;
         }
 
@@ -64,93 +53,120 @@ if (signupForm) {
         const users = getUsers();
 
         if (users.some(user => user.email === email)) {
-            error.textContent = "Email already registered.";
+            error.textContent = "Email already registered. Please login.";
             return;
         }
 
-        users.push({name, email, password});
+        users.push({ name, email, password });
 
         try {
-            localStorage.setItem(USERS_KEY, JSON.stringify(users));
-            alert("Account created successfully!");
-            window.location.href = "login.html";
+            localStorage.setItem(
+                USERS_KEY,
+                JSON.stringify(users)
+            );
         } catch {
-            error.textContent = "Could not save account.";
+            error.textContent = "Could not save account. Check browser storage.";
+            return;
         }
+
+        alert("Account created successfully! Please login.");
+        window.location.href = "login.html";
     });
 }
 
-// LOGIN
-
+// Login
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
-    loginForm.addEventListener("submit", function(e) {
-        e.preventDefault();
+    loginForm.addEventListener("submit", function(event) {
+        event.preventDefault();
 
         const email = document.getElementById("loginEmail").value.trim().toLowerCase();
         const password = document.getElementById("loginPassword").value;
         const error = document.getElementById("loginError");
 
-        const demo = email === "admin@gmail.com" && password === "123456";
+        error.textContent = "";
 
-        const user = getUsers().find(u =>
-            u.email === email && u.password === password
+        const demoMatch =
+            email === "admin@gmail.com" && password === "123456";
+
+        const registeredUser = getUsers().find(user =>
+            user.email === email && user.password === password
         );
 
-        if (demo || user) {
+        if (demoMatch || registeredUser) {
             sessionStorage.setItem(SESSION_KEY, email);
             window.location.href = "index.html";
         } else {
-            error.textContent = "Invalid email or password.";
+            error.textContent = "Invalid email or password. Try again.";
         }
     });
 }
 
-// TASK FUNCTIONS
+// Logout
+function logout() {
+    sessionStorage.removeItem(SESSION_KEY);
+    window.location.href = "login.html";
+}
 
+// Protect dashboard
+function protectPage() {
+    if (!getCurrentUser()) {
+        window.location.replace("login.html");
+        return false;
+    }
+
+    return true;
+}
+
+// Get tasks for logged-in account
 function getTasks() {
     try {
         const tasks = JSON.parse(
             localStorage.getItem("tasks_" + getCurrentUser()) || "[]"
         );
+
         return Array.isArray(tasks) ? tasks : [];
     } catch {
         return [];
     }
 }
 
+// Save tasks
 function saveTasks(tasks) {
-    localStorage.setItem(
-        "tasks_" + getCurrentUser(),
-        JSON.stringify(tasks)
-    );
+    try {
+        localStorage.setItem(
+            "tasks_" + getCurrentUser(),
+            JSON.stringify(tasks)
+        );
+        return true;
+    } catch {
+        alert("Could not save tasks. Check browser storage.");
+        return false;
+    }
 }
 
-function addTask(e) {
-    e.preventDefault();
+// Add task
+function addTask(event) {
+    event.preventDefault();
 
     const title = document.getElementById("taskTitle").value.trim();
+
     const description = document.getElementById("taskDescription").value.trim();
+
     const deadline = document.getElementById("taskDeadline").value;
+
     const error = document.getElementById("taskError");
 
     error.textContent = "";
 
-    const today = getToday();
-
     if (title.length < 3) {
-        error.textContent = "Title must have at least 3 characters.";
+        error.textContent = "Task title must have at least 3 characters.";
         return;
     }
 
     if (!deadline) {
-        error.textContent = "Please select a task deadline.";
-        return;
-    }
-
-    if (deadline < today) {
-        error.textContent = "Deadline cannot be in the past.";
+        error.textContent = "Please select a deadline.";
         return;
     }
 
@@ -158,57 +174,20 @@ function addTask(e) {
 
     tasks.push({
         id: Date.now(),
-        title,
-        description,
-        deadline,
-        completed: false,
-        notified: false
+        title: title,
+        description: description,
+        deadline: deadline,
+        completed: false
     });
 
-    try {
-        saveTasks(tasks);
-        document.getElementById("taskForm").reset();
-        renderTasks();
-        checkDeadlines();
-    } catch {
-        error.textContent = "Unable to save task.";
-    }
+    if (!saveTasks(tasks)) return;
+
+    document.getElementById("taskForm").reset();
+
+    renderTasks();
 }
 
-// TODAY'S DATE
-
-function getToday() {
-    const date = new Date();
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-}
-
-// DEADLINE STATUS
-
-function getDeadlineStatus(task) {
-    if (task.completed) return "Completed";
-
-    const today = getToday();
-
-    if (task.deadline < today) return "Overdue";
-    if (task.deadline === today) return "Due Today";
-
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-
-    const tomorrowString =
-        `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
-
-    if (task.deadline === tomorrowString) return "Due Tomorrow";
-
-    return "Upcoming";
-}
-
-// RENDER TASKS
-
+// Display tasks
 function renderTasks() {
     const list = document.getElementById("taskList");
 
@@ -220,176 +199,159 @@ function renderTasks() {
 
     if (tasks.length === 0) {
         const empty = document.createElement("p");
-        empty.className = "empty-message";
-        empty.textContent = "No tasks available. Add your first task!";
+
+        empty.textContent = "No tasks yet. Add your first task!";
+
         list.appendChild(empty);
     }
 
     tasks.forEach(task => {
+
         const card = document.createElement("div");
-        card.className = "task-item";
 
-        const info = document.createElement("div");
+        card.className = "task";
 
+        // Task title
         const heading = document.createElement("h3");
+
         heading.textContent = task.title;
 
         if (task.completed) {
-            heading.classList.add("completed");
+            heading.className = "completed";
         }
 
+        // Task description
         const description = document.createElement("p");
-        description.textContent = task.description || "No description";
 
+        description.textContent =
+            task.description || "No description";
+
+        // Task deadline
         const deadline = document.createElement("p");
+
         deadline.className = "deadline";
 
-        const status = getDeadlineStatus(task);
+        if (task.deadline) {
 
-        deadline.textContent =
-            "Deadline: " + task.deadline + " | " + status;
+            const date = new Date(task.deadline);
 
-        if (status === "Overdue") deadline.classList.add("overdue");
-        else if (status === "Due Today" || status === "Due Tomorrow") deadline.classList.add("today");
-        else if (status === "Completed") deadline.classList.add("completed-status");
-        else deadline.classList.add("upcoming");
+            if (!isNaN(date.getTime())) {
 
-        info.append(heading, description, deadline);
+                deadline.textContent =
+                    "📅 Deadline: " +
+                    date.toLocaleString();
 
-        const actions = document.createElement("div");
-        actions.className = "task-actions";
+                if (task.completed) {
+                    deadline.classList.add("completed-status");
+                } else if (date.getTime() < Date.now()) {
+                    deadline.classList.add("overdue");
+                    deadline.textContent += " (Overdue)";
+                } else {
+                    deadline.classList.add("upcoming");
+                }
 
+            } else {
+                deadline.textContent = "Invalid deadline";
+            }
+
+        } else {
+            deadline.textContent = "No deadline set";
+        }
+
+        // Complete button
         const complete = document.createElement("button");
-        complete.className = "complete-btn";
+
+        complete.className = "complete";
+
         complete.textContent = task.completed ? "Undo" : "Complete";
 
         complete.addEventListener("click", () => {
-            const updated = getTasks().map(t =>
-                t.id === task.id ? {...t, completed: !t.completed} : t
+
+            const updated = getTasks().map(item =>
+                item.id === task.id
+                    ? { ...item, completed: !item.completed }
+                    : item
             );
-            saveTasks(updated);
-            renderTasks();
-            checkDeadlines();
-        });
 
-        const remove = document.createElement("button");
-        remove.className = "delete-btn";
-        remove.textContent = "Delete";
-
-        remove.addEventListener("click", () => {
-            if (confirm("Delete this task?")) {
-                saveTasks(getTasks().filter(t => t.id !== task.id));
+            if (saveTasks(updated)) {
                 renderTasks();
-                checkDeadlines();
             }
         });
 
-        actions.append(complete, remove);
-        card.append(info, actions);
+        // Delete button
+        const remove = document.createElement("button");
+
+        remove.className = "delete";
+
+        remove.textContent = "Delete";
+
+        remove.addEventListener("click", () => {
+
+            const updated = getTasks().filter(
+                item => item.id !== task.id
+            );
+
+            if (saveTasks(updated)) {
+                renderTasks();
+            }
+        });
+
+        // Add everything to task card
+        card.append(
+            heading,
+            description,
+            deadline,
+            complete,
+            remove
+        );
+
         list.appendChild(card);
     });
 
     updateStats();
-    showReminders();
 }
 
-// STATISTICS
-
+// Dashboard statistics
 function updateStats() {
+
     const tasks = getTasks();
 
     const total = document.getElementById("totalTasks");
+
     const completed = document.getElementById("completedTasks");
+
     const pending = document.getElementById("pendingTasks");
 
-    if (total) total.textContent = tasks.length;
+    if (total) {
+        total.textContent = tasks.length;
+    }
 
     if (completed) {
-        completed.textContent = tasks.filter(t => t.completed).length;
+        completed.textContent =
+            tasks.filter(t => t.completed).length;
     }
 
     if (pending) {
-        pending.textContent = tasks.filter(t => !t.completed).length;
+        pending.textContent =
+            tasks.filter(t => !t.completed).length;
     }
 }
 
-// REMINDER LIST
-
-function showReminders() {
-    const reminderList = document.getElementById("reminderList");
-
-    if (!reminderList) return;
-
-    const tasks = getTasks();
-    const today = getToday();
-
-    const reminders = tasks.filter(task =>
-        !task.completed && task.deadline <= today
-    );
-
-    reminderList.replaceChildren();
-
-    if (reminders.length === 0) {
-        reminderList.textContent = "No urgent deadlines. Keep up the good work!";
-        return;
-    }
-
-    reminders.forEach(task => {
-        const message = document.createElement("p");
-        message.textContent =
-            (task.deadline < today ? "⚠️ OVERDUE: " : "🔔 DUE TODAY: ") +
-            task.title;
-        reminderList.appendChild(message);
-    });
-}
-
-// BROWSER NOTIFICATIONS
-
-async function enableNotifications() {
-    if (!("Notification" in window)) {
-        alert("Browser notifications are not supported.");
-        return;
-    }
-
-    const permission = await Notification.requestPermission();
-
-    if (permission === "granted") {
-        alert("Notifications enabled!");
-        checkDeadlines(true);
-    } else {
-        alert("Notification permission was not granted.");
-    }
-}
-
-function checkDeadlines(sendNotification = false) {
-    const tasks = getTasks();
-    const today = getToday();
-
-    tasks.forEach(task => {
-        if (!task.completed && task.deadline <= today) {
-            if (
-                sendNotification &&
-                "Notification" in window &&
-                Notification.permission === "granted"
-            ) {
-                new Notification(
-                    task.deadline < today ? "Task overdue!" : "Task due today!",
-                    { body: task.title }
-                );
-            }
-        }
-    });
-}
-
-// PAGE INITIALIZATION
-
+// Start page
 document.addEventListener("DOMContentLoaded", function() {
-    const protectedPage = document.body.dataset.protected === "true";
 
-    if (protectedPage && !protectPage()) return;
+    const isProtected =
+        document.body.dataset.protected === "true";
 
-    const email = getCurrentUser();
-    const user = getUsers().find(u => u.email === email);
+    if (isProtected && !protectPage()) {
+        return;
+    }
+
+    const currentEmail = getCurrentUser();
+
+    const user = getUsers().find(item =>
+        item.email === currentEmail
+    );
 
     const welcome = document.getElementById("welcomeUser");
 
@@ -397,22 +359,16 @@ document.addEventListener("DOMContentLoaded", function() {
         welcome.textContent = user ? user.name : "Admin";
     }
 
-    const form = document.getElementById("taskForm");
+    // Task form
+    const taskForm = document.getElementById("taskForm");
 
-    if (form) {
-        form.addEventListener("submit", addTask);
+    if (taskForm) {
+        taskForm.addEventListener("submit", addTask);
     }
 
-    const notificationButton =
-        document.getElementById("enableNotifications");
-
-    if (notificationButton) {
-        notificationButton.addEventListener(
-            "click",
-            enableNotifications
-        );
-    }
-
+    // Display tasks
     renderTasks();
-    checkDeadlines();
+
+    // Update statistics
+    updateStats();
 });

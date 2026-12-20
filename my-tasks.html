@@ -60,6 +60,7 @@
             font-size: 14px;
             margin-top: 10px;
             font-weight: bold;
+            color: #2457d6;
         }
 
         .overdue { color: #dc3545; }
@@ -99,6 +100,7 @@
     <h1>My Tasks</h1>
     <p>Manage your tasks and never miss a deadline!</p>
 
+    <!-- Task Statistics -->
     <div class="stats">
         <div class="stat-card">
             <h3>Total Tasks</h3>
@@ -116,19 +118,23 @@
         </div>
     </div>
 
-    <!-- Deadline reminders -->
+    <!-- Deadline Reminders -->
     <div class="content-card">
         <h2>🔔 Deadline Reminders</h2>
+
         <div id="reminderList">
             No reminders right now.
         </div>
-        <button type="button" id="enableNotifications"
-                class="primary-btn" style="margin-top:15px;">
+
+        <button type="button"
+                id="enableNotifications"
+                class="primary-btn"
+                style="margin-top:15px;">
             Enable Browser Notifications
         </button>
     </div>
 
-    <!-- Add task -->
+    <!-- Add New Task -->
     <div class="content-card">
 
         <h2>Add New Task</h2>
@@ -136,20 +142,27 @@
         <form id="taskForm">
 
             <label for="taskTitle">Task Title</label>
-            <input type="text" id="taskTitle"
+
+            <input type="text"
+                   id="taskTitle"
                    class="task-input"
                    placeholder="Enter task title"
-                   minlength="3" required>
+                   minlength="3"
+                   required>
 
             <label for="taskDescription">Description</label>
+
             <textarea id="taskDescription"
                       class="task-input"
                       placeholder="Enter description"
                       rows="3"></textarea>
 
-            <label for="taskDeadline">Task Deadline</label>
-            <input type="date" id="taskDeadline"
-                   class="task-input" required>
+            <label for="taskDeadline">Task Deadline (Date & Time)</label>
+
+            <input type="datetime-local"
+                   id="taskDeadline"
+                   class="task-input"
+                   required>
 
             <p id="taskError" class="error"></p>
 
@@ -161,10 +174,15 @@
 
     </div>
 
-    <!-- Task list -->
+    <!-- Task List -->
     <div class="content-card">
+
         <h2>My Task List</h2>
-        <div id="taskList">Loading tasks...</div>
+
+        <div id="taskList">
+            Loading tasks...
+        </div>
+
     </div>
 
 </main>

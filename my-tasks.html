@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tasks - Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .task-input {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0 18px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .task-item {
+            background: #f8faff;
+            border: 1px solid #ddd;
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .task-item h3 {
+            margin-top: 0;
+        }
+
+        .task-actions button {
+            padding: 9px 13px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 4px;
+        }
+
+        .complete-btn {
+            background: #198754;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .task-done h3 {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .deadline {
+            font-size: 14px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .overdue { color: #dc3545; }
+        .today { color: #d97706; }
+        .upcoming { color: #2457d6; }
+        .completed-status { color: #198754; }
+
+        .reminder-box {
+            padding: 15px;
+            border-radius: 9px;
+            background: #fff3cd;
+            color: #664d03;
+            margin: 15px 0;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body data-protected="true">
+
+<nav class="navbar">
+    <h2>✓ Task Manager</h2>
+    <div>
+        <a href="index.html">Dashboard</a>
+        <a href="my-tasks.html">My Tasks</a>
+        <button onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+<main class="container">
+
+    <h1>My Tasks</h1>
+    <p>Manage your tasks and never miss a deadline!</p>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Total Tasks</h3>
+            <h2 id="totalTasks">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Completed</h3>
+            <h2 id="completedTasks">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending</h3>
+            <h2 id="pendingTasks">0</h2>
+        </div>
+    </div>
+
+    <!-- Deadline reminders -->
+    <div class="content-card">
+        <h2>🔔 Deadline Reminders</h2>
+        <div id="reminderList">
+            No reminders right now.
+        </div>
+        <button type="button" id="enableNotifications"
+                class="primary-btn" style="margin-top:15px;">
+            Enable Browser Notifications
+        </button>
+    </div>
+
+    <!-- Add task -->
+    <div class="content-card">
+
+        <h2>Add New Task</h2>
+
+        <form id="taskForm">
+
+            <label for="taskTitle">Task Title</label>
+            <input type="text" id="taskTitle"
+                   class="task-input"
+                   placeholder="Enter task title"
+                   minlength="3" required>
+
+            <label for="taskDescription">Description</label>
+            <textarea id="taskDescription"
+                      class="task-input"
+                      placeholder="Enter description"
+                      rows="3"></textarea>
+
+            <label for="taskDeadline">Task Deadline</label>
+            <input type="date" id="taskDeadline"
+                   class="task-input" required>
+
+            <p id="taskError" class="error"></p>
+
+            <button type="submit" class="primary-btn">
+                + Add Task
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Task list -->
+    <div class="content-card">
+        <h2>My Task List</h2>
+        <div id="taskList">Loading tasks...</div>
+    </div>
+
+</main>
+
+<script src="script.js"></script>
+
+</body>
+</html>

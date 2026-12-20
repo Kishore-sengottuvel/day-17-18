@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-protected="true">
+
+  <nav class="navbar">
+    <h2>✓ Task Manager</h2>
+    <div>
+      <a href="index.html">Home</a>
+      <a href="my-tasks.html">My Tasks</a>
+      <button onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Welcome to Dashboard!</h1>
+    <p>Hello, <strong id="welcomeUser"></strong></p>
+
+    <div class="stats">
+      <div class="stat-card">
+        <h3>Total Tasks</h3>
+        <h2 id="totalTasks">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <h3>Completed Tasks</h3>
+        <h2 id="completedTasks">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <h3>Pending Tasks</h3>
+        <h2 id="pendingTasks">0</h2>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h2>Manage Your Work</h2>
+      <p>Create tasks, track your work and complete your daily goals.</p>
+      <a href="my-tasks.html">
+        <button class="primary-btn">Go to My Tasks</button>
+      </a>
+    </div>
+    <div class="content-card">
+    <h2>🔔 Upcoming Deadlines</h2>
+    <div id="reminderList">
+        No urgent deadlines.
+    </div>
+    <a href="my-tasks.html">
+        View All Tasks
+    </a>
+</div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
